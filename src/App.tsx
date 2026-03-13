@@ -50,7 +50,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
 import { Agent, ProphetState, WorldBranch, SimulationStep, MarketSignal } from './types';
-import { initializeStrategicAgents, simulateStrategicStep } from './services/geminiService';
+import { initializeStrategicAgents, simulateStrategicStep, fetchHighValueIntelligence } from './services/geminiService';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -74,12 +74,27 @@ export default function App() {
   const [selectedStepIdx, setSelectedStepIdx] = useState<number>(0);
   const [showThinking, setShowThinking] = useState<boolean>(true);
   const [blackSwan, setBlackSwan] = useState<string>('');
-  const [marketFilter, setMarketFilter] = useState<'All' | 'A-Share' | 'US-Stock' | 'Global'>('All');
+  const [intelTopic, setIntelTopic] = useState<string>('');
+  const [isFetchingIntel, setIsFetchingIntel] = useState<boolean>(false);
+  const [marketFilter, setMarketFilter] = useState<'All' | 'A-Share' | 'US-Stock' | 'Global' | 'Crypto' | 'Commodities' | 'Forex' | 'Fixed-Income'>('All');
   const [timeframeFilter, setTimeframeFilter] = useState<'All' | 'Short' | 'Medium' | 'Long'>('All');
   const logEndRef = useRef<HTMLDivElement>(null);
 
   const activeBranch = state.branches.find(b => b.id === activeBranchId);
   const currentStep = activeBranch?.steps[selectedStepIdx] || activeBranch?.steps[activeBranch.steps.length - 1];
+
+  const handleFetchIntelligence = async () => {
+    if (!intelTopic.trim()) return;
+    setIsFetchingIntel(true);
+    try {
+      const intel = await fetchHighValueIntelligence(intelTopic);
+      setState(prev => ({ ...prev, seed: intel }));
+    } catch (error) {
+      console.error("情报获取失败:", error);
+    } finally {
+      setIsFetchingIntel(false);
+    }
+  };
 
   const handleStartSimulation = async () => {
     if (!state.seed.trim()) return;
@@ -251,27 +266,55 @@ export default function App() {
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
-                  <Search className="w-3 h-3" /> 情报注入
+                  <Zap className="w-3 h-3 text-emerald-400" /> 情报注入
                 </h2>
+                <div className="px-2 py-0.5 rounded bg-emerald-500/10 text-[10px] text-emerald-500 font-bold uppercase border border-emerald-500/20">Ready</div>
               </div>
-              <div className="relative group">
-                <textarea
-                  value={state.seed}
-                  onChange={(e) => setState(prev => ({ ...prev, seed: e.target.value }))}
-                  disabled={state.status !== 'idle'}
-                  placeholder="注入地缘政治变量以进行多分支综合分析..."
-                  className="w-full h-44 bg-white/[0.04] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-all resize-none font-sans leading-relaxed text-slate-100 placeholder:text-slate-500"
-                />
-                <div className="absolute bottom-3 right-3 flex gap-2">
-                  <button
-                    onClick={handleStartSimulation}
-                    disabled={state.status !== 'idle' || !state.seed.trim()}
-                    className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-20 text-black text-xs font-black uppercase tracking-widest rounded-lg flex items-center gap-2 transition-all shadow-2xl shadow-emerald-900/40"
-                  >
-                    {state.status === 'initializing' || state.status === 'simulating' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
-                    开始推演
-                  </button>
+              
+              <div className="space-y-3">
+                <div className="relative group">
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-emerald-500/20 to-purple-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                  <div className="relative">
+                    <div className="flex gap-2 mb-2">
+                      <input 
+                        type="text"
+                        placeholder="输入情报主题 (如: 中东局势, AI 芯片)..."
+                        value={intelTopic}
+                        onChange={(e) => setIntelTopic(e.target.value)}
+                        className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/50 transition-all placeholder:text-slate-600"
+                      />
+                      <button 
+                        onClick={handleFetchIntelligence}
+                        disabled={isFetchingIntel || state.status !== 'idle'}
+                        className="px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-50"
+                      >
+                        {isFetchingIntel ? <Loader2 className="w-3 h-3 animate-spin" /> : <Search className="w-3 h-3 text-emerald-400" />}
+                      </button>
+                    </div>
+                    <textarea 
+                      value={state.seed}
+                      onChange={(e) => setState(prev => ({ ...prev, seed: e.target.value }))}
+                      disabled={state.status !== 'idle'}
+                      placeholder="在此输入或通过上方搜索获取高价值情报种子..."
+                      className="w-full h-32 bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/50 transition-all placeholder:text-slate-600 resize-none leading-relaxed"
+                    />
+                  </div>
                 </div>
+                
+                <button 
+                  onClick={handleStartSimulation}
+                  disabled={state.status !== 'idle' || !state.seed.trim()}
+                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl transition-all shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2 group"
+                >
+                  {state.status === 'initializing' || state.status === 'simulating' ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <>
+                      <Play className="w-3 h-3 group-hover:scale-110 transition-transform" />
+                      启动先知模拟
+                    </>
+                  )}
+                </button>
               </div>
             </section>
 
@@ -304,6 +347,12 @@ export default function App() {
                       </div>
                       <div className="text-xs font-mono text-slate-300">影响力: {agent.influence}%</div>
                     </div>
+                    
+                    <div className="mb-3 px-3 py-2 bg-emerald-500/5 border border-emerald-500/10 rounded-xl">
+                      <p className="text-[10px] uppercase tracking-widest text-emerald-400 font-black mb-0.5">语境角色</p>
+                      <p className="text-xs text-slate-200 leading-tight">{agent.contextualRole}</p>
+                    </div>
+
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
                         <Layers className="w-2.5 h-2.5 text-slate-300" />
@@ -322,6 +371,19 @@ export default function App() {
                           </div>
                         ))}
                       </div>
+                      
+                      {agent.hiddenTies.length > 0 && (
+                        <div className="pt-2 space-y-1">
+                          <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">隐秘纽带</p>
+                          {agent.hiddenTies.map((tie, i) => (
+                            <div key={i} className="flex items-center gap-2 text-[10px] text-slate-400 italic">
+                              <Lock className="w-2 h-2 text-slate-600" />
+                              <span>{tie}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
                       {state.currentWorkflowStep === 5 && (
                         <div className="pt-3 border-t border-white/5">
                           <button className="w-full py-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 rounded-lg text-xs font-black uppercase tracking-widest text-emerald-500 transition-all flex items-center justify-center gap-2">
@@ -701,7 +763,11 @@ export default function App() {
                   <option value="All" className="bg-black">所有市场</option>
                   <option value="A-Share" className="bg-black">A股</option>
                   <option value="US-Stock" className="bg-black">美股</option>
-                  <option value="Global" className="bg-black">全球/大宗</option>
+                  <option value="Global" className="bg-black">全球宏观</option>
+                  <option value="Crypto" className="bg-black">加密货币</option>
+                  <option value="Commodities" className="bg-black">大宗商品</option>
+                  <option value="Forex" className="bg-black">外汇</option>
+                  <option value="Fixed-Income" className="bg-black">债市</option>
                 </select>
                 <select 
                   value={timeframeFilter}
@@ -743,7 +809,18 @@ export default function App() {
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs font-mono text-slate-400 uppercase">
-                            {signal.market === 'A-Share' ? 'A股' : signal.market === 'US-Stock' ? '美股' : '全球'}
+                            {(() => {
+                              switch(signal.market) {
+                                case 'A-Share': return 'A股';
+                                case 'US-Stock': return '美股';
+                                case 'Global': return '全球';
+                                case 'Crypto': return '加密';
+                                case 'Commodities': return '大宗';
+                                case 'Forex': return '外汇';
+                                case 'Fixed-Income': return '债市';
+                                default: return signal.market;
+                              }
+                            })()}
                           </span>
                           <span className="text-xs font-mono text-slate-500">|</span>
                           <span className="text-xs font-mono text-slate-400 uppercase">{signal.timeframe === 'Short' ? '短期' : signal.timeframe === 'Medium' ? '中期' : '长期'}</span>

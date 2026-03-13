@@ -8,10 +8,12 @@ export interface Agent {
   influence: number; // 0-100
   leverage: string[]; // Key assets or powers they hold
   avatar: string;
+  contextualRole: string; // Their specific role in the current intelligence context
+  hiddenTies: string[]; // Hidden relationships or agendas with other entities
 }
 
 export interface MarketSignal {
-  market: 'A-Share' | 'US-Stock' | 'Global';
+  market: 'A-Share' | 'US-Stock' | 'Global' | 'Crypto' | 'Commodities' | 'Forex' | 'Fixed-Income';
   asset: string;
   sentiment: 'Bullish' | 'Bearish' | 'Neutral';
   alphaScore: number; // -100 to 100
