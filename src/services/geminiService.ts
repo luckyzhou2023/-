@@ -86,26 +86,30 @@ export async function simulateStrategicStep(
 ): Promise<SimulationStep> {
   const response = await ai.models.generateContent({
     model: STRATEGIC_MODEL,
-    contents: `战略推演协议：
+    contents: `战略推演与多维投资分析协议：
     分支: ${branchName}
     初始情报: ${seed}
     活跃战略实体: ${JSON.stringify(agents)}
     历史轨迹: ${history.map(h => h.event).join(" -> ")}
     
-    任务：
-    1. 综合推演下一个高影响力的地缘政治、经济或技术事件。
-    2. 进行深度战略推理：分析二阶和三阶效应。特别关注跨领域的连锁反应（例如：地缘冲突 -> 能源价格飙升 -> 物流中断 -> 科技供应链断裂 -> 全球通胀与金融波动）。
-    3. 考虑博弈论、激励结构和隐藏议程。分析实体间如何通过其“杠杆”进行博弈。
-    4. 详细描述策略：为每个参与者定义其具体行动、背后的战略意图以及触发的即时市场反应。
-    5. 生成阿尔法信号：识别 A 股、美股、加密货币、大宗商品、外汇及全球债市中受影响不成比例的具体资产。请提供 15-20 个典型的标的，涵盖：
-       - A 股重点板块 (如：半导体、新能源、军工、大金融、中特估、白酒、低空经济)
-       - 美股核心资产 (如：Mag 7 科技巨头、半导体设备、生物医药、工业自动化)
-       - 加密货币 (如：BTC, ETH, 关键 DeFi 协议, 基础设施代币)
-       - 全球大宗商品 (如：黄金、原油、天然气、铜、锂、铀、农产品)
-       - 关键外汇/利率 (如：美元指数、美债收益率、日元、离岸人民币)
-       - 新兴市场机会 (如：印度 Nifty 50, 东南亚科技)
-    6. 提供阿尔法分数（-100 到 100）、时间范围和底层逻辑。
-    7. 计算波动率：评估整体系统压力（0-100）。
+    任务指令：
+    1. 模拟“专家辩论”：在生成信号前，内部模拟三类专家的辩论：
+       - 宏观策略师 (Macro Strategist)：关注地缘政治、利率和流动性。
+       - 产业分析师 (Sector Analyst)：关注供应链、技术壁垒和竞争格局。
+       - 风险管理专家 (Risk Manager)：寻找黑天鹅、尾部风险和逻辑漏洞。
+    
+    2. 深度推理：分析二阶和三阶效应。特别关注跨领域的连锁反应。
+    
+    3. 生成阿尔法信号 (15-20个)：
+       - 必须涵盖：A股、美股、加密货币、大宗商品、外汇、债市。
+       - 每个信号必须包含：
+         - 资产名称与市场。
+         - 情绪与阿尔法分数。
+         - 置信度 (Conviction, 0-100)：反映专家共识程度。
+         - 核心逻辑：结合上述专家辩论的综合结论。
+         - 风险因子 (Risk Factor)：识别该逻辑失效的关键触发点或对冲风险。
+    
+    4. 计算波动率：评估整体系统压力（0-100）。
     
     输出格式：返回一个符合 SimulationStep 接口的 JSON 对象。所有文本内容必须使用中文。`,
     config: {
@@ -138,10 +142,12 @@ export async function simulateStrategicStep(
                 asset: { type: Type.STRING },
                 sentiment: { type: Type.STRING, enum: ["Bullish", "Bearish", "Neutral"] },
                 alphaScore: { type: Type.NUMBER },
+                conviction: { type: Type.NUMBER },
                 timeframe: { type: Type.STRING, enum: ["Short", "Medium", "Long"] },
                 logic: { type: Type.STRING },
+                riskFactor: { type: Type.STRING },
               },
-              required: ["market", "asset", "sentiment", "alphaScore", "timeframe", "logic"],
+              required: ["market", "asset", "sentiment", "alphaScore", "conviction", "timeframe", "logic", "riskFactor"],
             },
           },
           volatilityIndex: { type: Type.NUMBER },

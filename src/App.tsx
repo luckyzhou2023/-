@@ -827,19 +827,31 @@ export default function App() {
                         </div>
                         <h3 className="text-sm font-black text-slate-50 tracking-tight">{signal.asset}</h3>
                       </div>
-                      <div className={cn(
-                        "flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-black uppercase shadow-sm",
-                        signal.sentiment === 'Bullish' ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/20" : 
-                        signal.sentiment === 'Bearish' ? "bg-rose-500/20 text-rose-400 border border-rose-500/20" : 
-                        "bg-slate-500/20 text-slate-200 border border-white/10"
-                      )}>
-                        {signal.sentiment === 'Bullish' ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                        {signal.alphaScore > 0 ? '+' : ''}{signal.alphaScore}
+                      <div className="flex flex-col items-end gap-1">
+                        <div className={cn(
+                          "flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-black uppercase shadow-sm",
+                          signal.sentiment === 'Bullish' ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/20" : 
+                          signal.sentiment === 'Bearish' ? "bg-rose-500/20 text-rose-400 border border-rose-500/20" : 
+                          "bg-slate-500/20 text-slate-200 border border-white/10"
+                        )}>
+                          {signal.sentiment === 'Bullish' ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                          {signal.alphaScore > 0 ? '+' : ''}{signal.alphaScore}
+                        </div>
+                        <div className="text-[10px] font-mono text-slate-500 uppercase tracking-tighter">
+                          置信度: {signal.conviction}%
+                        </div>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-200 leading-relaxed italic">
+                    <p className="text-xs text-slate-200 leading-relaxed italic mb-3">
                       "{signal.logic}"
                     </p>
+                    <div className="pt-3 border-t border-white/5 flex items-start gap-2">
+                      <AlertTriangle className="w-3 h-3 text-amber-500/70 mt-0.5 shrink-0" />
+                      <p className="text-[10px] text-slate-400 leading-tight">
+                        <span className="text-amber-500/70 font-bold uppercase tracking-widest mr-1">风险因子:</span>
+                        {signal.riskFactor}
+                      </p>
+                    </div>
                   </div>
                 ));
               })()}

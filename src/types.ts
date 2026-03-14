@@ -17,8 +17,10 @@ export interface MarketSignal {
   asset: string;
   sentiment: 'Bullish' | 'Bearish' | 'Neutral';
   alphaScore: number; // -100 to 100
+  conviction: number; // 0-100, confidence level
   timeframe: 'Short' | 'Medium' | 'Long';
   logic: string;
+  riskFactor: string; // Key risk or counter-argument
 }
 
 export interface SimulationStep {
