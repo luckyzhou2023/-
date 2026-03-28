@@ -1,20 +1,93 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# luckyzhou2023/-
 
-# Run and deploy your AI Studio app
+这个仓库目前包含两部分内容：
 
-This contains everything you need to run your app locally.
+1. 一个前端应用
+   路径：`src/`
+   技术栈：Vite + React + TypeScript
+2. 一套 A 股分析脚本
+   路径：`alpha-assistant/`
+   核心文件：`alpha-assistant/scripts/analyze.py`
 
-View your app in AI Studio: https://ai.studio/apps/ade935d5-b335-4f81-848a-95c56000cd03
+这次整理的目标不是重构代码，而是先把仓库结构说清楚，让你以后自己看 GitHub 时不会一头雾水。
 
-## Run Locally
+## 目录说明
 
-**Prerequisites:**  Node.js
+```text
+.
+├── alpha-assistant/              # OpenClaw / CLI 用的投资分析脚本
+│   ├── README.md
+│   ├── SKILL.md
+│   └── scripts/
+│       └── analyze.py
+├── src/                          # 前端应用源码
+├── package.json                  # 前端项目脚本与依赖
+├── vite.config.ts                # Vite 配置
+└── README.md                     # 仓库总说明
+```
 
+## 这个仓库现在适合做什么
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- 存放和版本管理 `alpha-assistant` 的分析脚本
+- 存放一个独立的前端项目
+- 作为你自己的 GitHub 备份和整理仓库
+
+## 如何理解“仓库很脏”
+
+我之前说的“很脏”，指的是你本机某个本地 git 工作区里同时混着：
+
+- 很多已修改但未提交的文件
+- 很多临时文件
+- 很多不相关的新文件
+
+这种状态不代表代码坏了，只是说明：
+
+- 很难看清这次到底改了什么
+- 容易误提交不相关文件
+- 不适合直接拿来推送到 GitHub
+
+你现在这个 GitHub 仓库本身没有这个问题。它只是之前说明比较少，所以看起来不够清楚。
+
+## 前端项目运行方式
+
+前提：安装 Node.js
+
+1. 安装依赖
+
+```bash
+npm install
+```
+
+2. 配置环境变量
+
+把 `.env.example` 复制成你自己的本地环境文件，然后填入需要的 Key。
+
+3. 启动开发环境
+
+```bash
+npm run dev
+```
+
+## alpha-assistant 怎么看
+
+如果你当前主要关心的是投资分析脚本，请直接看：
+
+- `alpha-assistant/README.md`
+- `alpha-assistant/SKILL.md`
+- `alpha-assistant/scripts/analyze.py`
+
+其中最重要的是：
+
+```text
+alpha-assistant/scripts/analyze.py
+```
+
+## 下一步建议
+
+如果你后面继续整理这个仓库，我建议按这个顺序来：
+
+1. 先把每个子目录的用途写清楚
+2. 再决定哪些内容应该继续放在同一个仓库
+3. 最后再考虑要不要把前端项目和投资分析脚本拆成两个独立仓库
+
+对于现在这个阶段，先“不乱、看得懂、容易回溯”最重要。
