@@ -9,6 +9,17 @@
    路径：`alpha-assistant/`
    核心文件：`alpha-assistant/scripts/analyze.py`
 
+## 迁移说明
+
+`alpha-assistant` 现在已经拆分到了一个独立私有仓库中继续维护：
+
+```text
+https://github.com/luckyzhou2023/openclaw-alpha-assistant
+```
+
+当前这个仓库里的 `alpha-assistant/` 目录暂时保留，作为备份副本。
+如果后续继续开发和提交，应该优先在新的独立仓库里进行。
+
 这次整理的目标不是重构代码，而是先把仓库结构说清楚，让你以后自己看 GitHub 时不会一头雾水。
 
 ## 目录说明
